@@ -1,0 +1,18 @@
+{
+  "name": "the-dramatic-button",
+  "version": "3.0.0",
+  "description": "Replayable reflex browser game where an expressive 3D red button with personalities, difficulty modes, and daily challenges evades your pointer.",
+  "main": "index.html",
+  "scripts": {
+    "test": "node --check script.js"
+  },
+  "keywords": [
+    "javascript",
+    "html5",
+    "browser-game",
+    "reflex-game",
+    "interactive",
+    "confetti"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Dramatic Button</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hud-top">
+    <div class="hud-left">
+      <div class="pill-row">
+        <div class="pill">Level: <span id="levelVal">0</span></div>
+        <div class="pill">Clicks: <span id="clicksVal">0</span></div>
+        <div class="pill" title="Dodges survived">💨 <span id="dodgesVal">0</span></div>
+      </div>
+      <div class="pill-row">
+        <button type="button" class="icon-pill" id="shopBtn" title="Shop" aria-label="Open Shop">🛒</button>
+        <button type="button" class="icon-pill" id="keyBtn" title="Personalities &amp; Difficulty" aria-label="Open Settings">🔑</button>
+        <button type="button" class="icon-pill" id="dailyBtn" title="Daily Challenge" aria-label="Daily Challenge">📅</button>
+        <button type="button" class="icon-pill" id="statsBtn" title="Game Stats" aria-label="Game Stats">📊</button>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="pill-row">
+        <button type="button" class="icon-pill" id="pauseBtn" title="Pause" aria-label="Pause">⏸</button>
+        <button type="button" class="icon-pill" id="restartBtn" title="Restart" aria-label="Restart">↻</button>
+        <button type="button" class="icon-pill" id="soundBtn" title="Sound" aria-label="Toggle Sound">🔊</button>
+      </div>
+      <div class="panic-wrap" title="Button Panic Level">
+        <span style="font-size:10px;font-weight:800;color:#64748B;">PANIC</span>
+        <div class="panic-track"><div class="panic-fill" id="panicFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="arena" id="arena">
+    <div class="snare-zone" id="snareZone" aria-hidden="true">🎯 SNARE</div>
+    <div id="decoysLayer"></div>
+    <div class="shockwave" id="shockwave"></div>
+    <div class="button-rig" id="buttonRig">
+      <div class="speech-bubble" id="speechBubble">Don't you dare press me.</div>
+      <button type="button" class="red-btn" id="redBtn" aria-label="The Dramatic Red Button">
+        <span class="party-hat" aria-hidden="true">🥳</span>
+        <div class="eyes">
+          <div class="eye"><div class="pupil" id="pupilL"></div></div>
+          <div class="eye"><div class="pupil" id="pupilR"></div></div>
+        </div>
+        <div class="mouth" id="mouth"></div>
+      </button>
+    </div>
+  </main>
+
+  <div class="freeze-bar">
+    <button type="button" class="icon-pill" id="freezeUseBtn" style="display:none;font-size:13px;">❄️ Freeze (<span id="freezeCharges">0</span>)</button>
+    <button type="button" class="icon-pill" id="magnetUseBtn" style="display:none;font-size:13px;">🧲 Magnet (<span id="magnetCharges">0</span>)</button>
+    <button type="button" class="icon-pill" id="snareUseBtn" style="display:none;font-size:13px;">🎯 Snare (<span id="snareCharges">0</span>)</button>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Win Modal -->
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align:center;">
+      <div style="font-size:44px;margin-bottom:8px;">🏆</div>
+      <h3 style="margin-bottom:6px;">You Caught the Red Dot!</h3>
+      <p id="winSummary" style="font-size:14px;color:#64748B;margin-bottom:18px;"></p>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="btn btn-secondary" id="winRestartBtn">Reset</button>
+        <button type="button" class="btn btn-primary" id="winNextBtn">Next Level →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="shopModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Button Shop</h3>
+        <button type="button" class="btn btn-secondary" id="closeShopBtn">Close</button>
+      </div>
+      <p style="font-size:13px;color:#64748B;margin-bottom:14px;">Earn 💨 Dodge Points every time the button runs away!</p>
+      <div class="shop-item">
+        <div>
+          <h4>❄️ Freeze Ray Charge</h4>
+          <p>Freezes the button for 2.5s (Spacebar)</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="buyFreezeBtn">15 💨</button>
+      </div>
+      <div class="shop-item">
+        <div>
+          <h4>🧲 Magnet Net</h4>
+          <p>Pulls button to center &amp; stuns 1.8s (M)</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="buyMagnetBtn">18 💨</button>
+      </div>
+      <div class="shop-item">
+        <div>
+          <h4>🎯 Snare Trap</h4>
+          <p>Arms center trap; stuns button 2s on contact (T)</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="buySnareBtn">16 💨</button>
+      </div>
+      <div class="shop-item">
+        <div>
+          <h4>🐢 Slow-Mo Boots</h4>
+          <p>Permanently reduces the button's dodge radius</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="buySlowBtn">20 💨</button>
+      </div>
+      <div class="shop-item">
+        <div>
+          <h4>🥳 Dramatic Party Hat</h4>
+          <p>Give the button a tiny hat</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="buyHatBtn">25 💨</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Challenge Modal -->
+  <div class="modal-backdrop" id="dailyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📅 Daily Challenge</h3>
+        <button type="button" class="btn btn-secondary" id="closeDailyBtn">Close</button>
+      </div>
+      <div class="daily-box" id="dailyBox"></div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-backdrop" id="statsModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📊 Game Statistics</h3>
+        <button type="button" class="btn btn-secondary" id="closeStatsBtn">Close</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Key / Settings / Pause Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="settingsHeading">Personalities &amp; Mode</h3>
+        <button type="button" class="btn btn-secondary" id="closeSettingsBtn">Close</button>
+      </div>
+      <div class="setting-row">
+        <span>Button Personality</span>
+        <select id="personalitySelect" class="select-input">
+          <option value="diva">Dramatic Diva</option>
+          <option value="nerd">Panicked Nerd</option>
+          <option value="villain">Sarcastic Villain</option>
+          <option value="sloth">Sleepy Sloth</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Difficulty Mode</span>
+        <select id="difficultySelect" class="select-input">
+          <option value="chill">Chill</option>
+          <option value="standard">Standard</option>
+          <option value="chaos">Chaos</option>
+          <option value="impossible">Impossible</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>Sound Effects</span>
+        <button type="button" class="btn btn-secondary" id="modalSoundToggle">On</button>
+      </div>
+      <div class="setting-row">
+        <span>Reset Progress</span>
+        <button type="button" class="btn btn-secondary" id="resetProgressBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
